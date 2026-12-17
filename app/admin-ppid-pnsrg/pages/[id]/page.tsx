@@ -51,7 +51,7 @@ export default function EditPage() {
       body: JSON.stringify(updated),
     });
     alert('Halaman berhasil disimpan!');
-    router.push('/admin-ppid-pnsrg/navbar');
+    router.push('/admin-ppid-pnsrg/pages');
   };
 
   const isHalamanGambar = [
