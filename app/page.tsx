@@ -4,6 +4,9 @@ import Hero from "@/components/Hero";
 import InfoCards from "@/components/InfoCards";
 import InfoKontak from "@/components/InfoKontak";
 
+import fs from "fs/promises";
+import path from "path";
+
 export const metadata = {
   title: "Beranda",
   description:
@@ -11,28 +14,32 @@ export const metadata = {
 };
 
 async function getData() {
+  const FILE_PATH = path.join(process.cwd(), "data", "website.json");
+
   try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/website`,
-      { cache: "no-store" }
-    );
+    const raw = await fs.readFile(FILE_PATH, "utf-8");
+    const data = JSON.parse(raw);
 
-    if (!res.ok) {
-      throw new Error(`Gagal mengambil data: ${res.status}`);
-    }
-
-    return await res.json();
+    return {
+      ...data,
+      pages: Array.isArray(data.pages) ? data.pages : [],
+    };
   } catch (error) {
     console.error("Error mengambil data website:", error);
+
     return {
-      pages: []
+      global: {},
+      pages: [],
+      navbar: [],
     };
   }
 }
 
 export default async function HomePage() {
   const data = await getData();
-  const homeData = data.pages?.find((p: any) => p.slug === "/") || {};
+
+  const homeData =
+    data.pages.find((p: any) => p.slug === "/") || {};
 
   return (
     <main className="min-h-screen bg-[#EEF0FC]">

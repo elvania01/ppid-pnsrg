@@ -194,7 +194,7 @@ export default function AdminNavbarPage() {
                             <input placeholder="URL (Href)" value={c.href} onChange={(e) => updateChild(i, j, 'href', e.target.value)} className="flex-1 w-full border border-slate-300 p-2 rounded-lg font-mono text-sm text-blue-700 bg-white" />
                             <div className="flex items-center gap-1">
                               {linkedPageId ? (
-                                <Link href={`/admin/pages/${linkedPageId}`} className="px-3 py-2 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 rounded-lg text-xs font-bold flex items-center gap-1">
+                                <Link href={`/admin-ppid-pnsrg/pages/${linkedPageId}`} className="px-3 py-2 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 rounded-lg text-xs font-bold flex items-center gap-1">
                                   <FiEdit size={14} /> Edit Konten
                                 </Link>
                               ) : (
