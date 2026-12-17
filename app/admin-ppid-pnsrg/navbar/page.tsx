@@ -220,7 +220,6 @@ export default function AdminNavbarPage() {
     return 'flat';
   };
 
-  // Tambah link biasa
   const addFlat = (slug: string) => {
     setLinks(slug, [
       ...getLinks(slug),

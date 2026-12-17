@@ -51,7 +51,7 @@ export default function EditPage() {
       body: JSON.stringify(updated),
     });
     alert('Halaman berhasil disimpan!');
-    router.push('/admin/navbar');
+    router.push('/admin-ppid-pnsrg/navbar');
   };
 
   const isHalamanGambar = [
@@ -94,7 +94,7 @@ export default function EditPage() {
 
   return (
     <div className="max-w-4xl mx-auto pb-20">
-      <button onClick={() => router.push('/admin/navbar')} className="flex items-center gap-2 text-slate-500 mb-4 hover:text-blue-600">
+      <button onClick={() => router.push('/admin-ppid-pnsrg/navbar')} className="flex items-center gap-2 text-slate-500 mb-4 hover:text-blue-600">
         <FiArrowLeft /> Kembali ke Daftar Halaman
       </button>
 
