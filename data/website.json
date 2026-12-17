@@ -1,0 +1,442 @@
+{
+  "global": {
+    "siteName": "PPID",
+    "siteSubName": "Pengadilan Negeri SRAGEN",
+    "logoUrl": "/logo-pn.png",
+    "primaryColor": "#2563eb"
+  },
+  "pages": [
+    {
+      "id": "profil-singkat",
+      "slug": "/profil/profil-singkat",
+      "menuTitle": "Profile Singkat",
+      "heroTitle": "Profile Singkat",
+      "heroSubtitle": "Profil singkat Pengadilan Negeri Sragen."
+    },
+    {
+      "id": "struktur-ppid",
+      "slug": "/profil/struktur-ppid",
+      "menuTitle": "Struktur PPID",
+      "heroTitle": "Struktur PPID",
+      "heroSubtitle": "Struktur organisasi PPID Pengadilan Negeri Sragen."
+    },
+    {
+      "id": "tugas-wewenang",
+      "slug": "/profil/tugas-wewenang",
+      "menuTitle": "Tugas Fungsi & Wewenang PPID",
+      "heroTitle": "Tugas Fungsi & Wewenang PPID",
+      "heroSubtitle": "Tugas, fungsi, dan wewenang PPID."
+    },
+    {
+      "id": "visi-misi",
+      "slug": "/profil/visi-misi",
+      "menuTitle": "Visi & Misi",
+      "heroTitle": "Visi & Misi",
+      "heroSubtitle": "Visi dan Misi Pengadilan Negeri Sragen."
+    },
+    {
+      "id": "penetapan-sk",
+      "slug": "/regulasi/penetapan-sk",
+      "menuTitle": "Penetapan SK DIP",
+      "heroTitle": "Penetapan SK DIP",
+      "heroSubtitle": "Daftar Penetapan SK DIP."
+    },
+    {
+      "id": "daftar-rancangan",
+      "slug": "/regulasi/daftar-rancangan",
+      "menuTitle": "Daftar Rancangan Peraturan",
+      "heroTitle": "Daftar Rancangan Peraturan",
+      "heroSubtitle": "Daftar Rancangan Peraturan, keputusan dan/atau kebijakan yang akan dikeluarkan/ditetapkan."
+    },
+    {
+      "id": "regulasi-badan-publik",
+      "slug": "/regulasi/regulasi-badan-publik",
+      "menuTitle": "Regulasi Badan Publik",
+      "heroTitle": "Regulasi Badan Publik",
+      "heroSubtitle": "Kumpulan regulasi badan publik."
+    },
+    {
+      "id": "dip",
+      "slug": "/informasi-publik/daftar-informasi-publik",
+      "menuTitle": "Daftar Informasi Publik",
+      "heroTitle": "Daftar Informasi Publik",
+      "heroSubtitle": "Daftar Informasi Publik pada Pengadilan Negeri Sragen."
+    },
+    {
+      "id": "berkala",
+      "slug": "/informasi-publik/informasi-berkala",
+      "menuTitle": "Informasi Berkala",
+      "heroTitle": "Informasi Berkala",
+      "heroSubtitle": "Berikut Informasi Berkala pada Pengadilan Negeri Sragen.",
+      "customData": []
+    },
+    {
+      "id": "serta-merta",
+      "slug": "/informasi-publik/informasi-serta-merta",
+      "menuTitle": "Informasi Serta Merta",
+      "heroTitle": "Informasi Serta Merta",
+      "customText": "<p>Pengadilan wajib mengumumkan secara serta merta Informasi yang mengganggu pelayanan publik di Pengadilan, meliputi namun tidak terbatas pada:</p><ol class=\"list-decimal pl-6\"><li>Informasi rencana pemeliharaan dan/atau gangguan sarana dan prasarana utilitas publik;</li><li>Informasi gangguan keamanan yang sedang terjadi; dan</li><li>Informasi tentang persebaran dan sumber penyakit yang berpotensi menular.</li></ol>"
+    },
+    {
+      "id": "tersedia",
+      "slug": "/informasi-publik/informasi-tersedia",
+      "menuTitle": "Informasi Tersedia Setiap Saat",
+      "heroTitle": "Informasi Wajib Tersedia Setiap Saat",
+      "customText": "<p class=\"font-bold mb-4\">Berikut adalah informasi yang wajib tersedia setiap saat :</p><ol class=\"list-[upper-alpha] pl-6 space-y-2\"><li>Seluruh informasi lengkap yang wajib diumumkan secara berkala</li><li>Daftar Informasi Publik dan Daftar Informasi Dikecualikan</li><li>Informasi tentang Perkara</li><li>Informasi tentang Pengawasan dan Pendisiplinan</li><li>Informasi tentang Peraturan, Kebijakan dan Hasil Penelitian</li><li>Informasi dan kebijakan yang disampaikan pejabat dalam pertemuan terbuka untuk umum</li><li>Pengumuman</li><li>Alasan Pengajuan Keberatan atas Informasi</li></ol>"
+    },
+    {
+      "id": "dikecualikan",
+      "slug": "/informasi-publik/informasi-dikecualikan",
+      "menuTitle": "Informasi yang Dikecualikan",
+      "heroTitle": "Informasi yang Dikecualikan",
+      "customText": "<p><strong>I. Informasi yang Dikecualikan</strong></p><p>Informasi yang dikecualikan adalah seluruh atau bagian tertentu dari Informasi yang tidak disebutkan secara tegas...</p>"
+    },
+    {
+      "id": "prosedur-permohonan",
+      "slug": "/informasi-publik/prosedur-permohonan",
+      "menuTitle": "Prosedur Permohonan Informasi",
+      "heroTitle": "Prosedur Permohonan Informasi",
+      "customImage": "/prosedur-utama.png",
+      "customImage2": "/prosedur-biasa.png"
+    },
+    {
+      "id": "keberatan-informasi",
+      "slug": "/informasi-publik/keberatan-informasi",
+      "menuTitle": "Prosedur Keberatan Informasi",
+      "heroTitle": "Keberatan Informasi",
+      "customImage": "/Prosedur-Keberatan.png"
+    },
+    {
+      "id": "sengketa-informasi",
+      "slug": "/informasi-publik/sengketa-informasi",
+      "menuTitle": "Prosedur Sengketa Informasi",
+      "heroTitle": "Prosedur Sengketa Informasi",
+      "customImage": "/Prosedur-Sengketa.png"
+    },
+    {
+      "id": "formulir-permohonan",
+      "slug": "/informasi-publik/formulir-permohonan",
+      "menuTitle": "Formulir Permohonan Informasi",
+      "heroTitle": "Permohonan Informasi",
+      "customData": []
+    },
+    {
+      "id": "formulir-keberatan",
+      "slug": "/informasi-publik/formulir-keberatan",
+      "menuTitle": "Formulir Keberatan Informasi",
+      "heroTitle": "Formulir Keberatan Informasi",
+      "customData": []
+    },
+    {
+      "id": "laporan-hasil",
+      "slug": "/laporan/laporan-hasil",
+      "menuTitle": "Laporan Hasil Penanganan Pengaduan",
+      "heroTitle": "Menyampaikan Hasil Penanganan Pengaduan",
+      "customData": [
+        {
+          "no": 1,
+          "nama": "Laporan Pengaduan Triwulan I 2026",
+          "link": "#"
+        },
+        {
+          "no": 2,
+          "nama": "Laporan Pengaduan Triwulan I",
+          "link": "#"
+        },
+        {
+          "no": 3,
+          "nama": "Laporan Pengaduan Triwulan II",
+          "link": "#"
+        },
+        {
+          "no": 4,
+          "nama": "Laporan Pengaduan Triwulan III",
+          "link": "#"
+        },
+        {
+          "no": 5,
+          "nama": "Laporan Pengaduan Triwulan IV",
+          "link": "#"
+        }
+      ]
+    },
+    {
+      "id": "laporan-bulanan",
+      "slug": "/laporan/laporan-bulanan",
+      "menuTitle": "Laporan Bulanan",
+      "heroTitle": "Laporan Bulanan",
+      "heroSubtitle": "Berikut Laporan Bulanan Kesekretariatan dan Kepaniteraan Tahun 2026",
+      "customData": []
+    },
+    {
+      "id": "survei-ikm",
+      "slug": "/laporan/survei-IKM-IPAK",
+      "menuTitle": "Survei IKM dan IPAK",
+      "heroTitle": "Survei IKM dan IPAK",
+      "heroSubtitle": "Berikut Laporan Survei IKM dan IPAK Per Triwulan Tahun 2026",
+      "customData": []
+    },
+    {
+      "id": "informasi-akses",
+      "slug": "/laporan/informasi-akses",
+      "menuTitle": "Informasi mengenai Laporan Akses Informasi Badan Publik",
+      "heroTitle": "Laporan Akses Informasi Badan Publik",
+      "customData": []
+    },
+    {
+      "id": "laporan-layanan",
+      "slug": "/laporan/laporan-layanan",
+      "menuTitle": "Laporan Layanan Informasi dan Dokumentasi",
+      "heroTitle": "Laporan Tahunan Layanan Informasi dan Dokumentasi",
+      "customData": [
+        {
+          "tahun": "- 2025",
+          "link": "https://drive.google.com/file/d/12BpaCBWiCkcEFLEC49iUW7f2dIh4n81m/view"
+        },
+        {
+          "tahun": "- 2026",
+          "link": "https://drive.google.com/drive/folders/1yRBYW4k14LAd5DqISDBCvXEF94c7FaKj"
+        }
+      ]
+    },
+    {
+      "id": "sop-peringatan-dini",
+      "slug": "/standar-pelayanan/SOP-peringatan-dini",
+      "menuTitle": "SOP Peringatan Dini dan Evakuasi",
+      "heroTitle": "SOP Peringatan Dini dan Evakuasi",
+      "customText": ""
+    },
+    {
+      "id": "sop-pelayanan-disabilitas",
+      "slug": "/standar-pelayanan/SOP-pelayanan-disabilitas",
+      "menuTitle": "SOP Pelayanan Informasi untuk Penyandang Disabilitas",
+      "heroTitle": "SOP Pelayanan Informasi untuk Penyandang Disabilitas",
+      "customText": ""
+    },
+    {
+      "id": "sop-ppid",
+      "slug": "/standar-pelayanan/SOP-PPID",
+      "menuTitle": "SOP PPID",
+      "heroTitle": "SOP PPID",
+      "customText": ""
+    },
+    {
+      "id": "jam-kerja-pelayanan",
+      "slug": "/standar-pelayanan/jam-kerja-pelayanan",
+      "menuTitle": "Jam Kerja dan Pelayanan",
+      "heroTitle": "Jam Kerja dan Pelayanan",
+      "customText": "<ul><li><strong>Senin - Kamis:</strong> 08:00 - 16:30 WIB (Istirahat 12:00 - 13:00 WIB)</li><li><strong>Jumat:</strong> 07:30 - 16:30 WIB (Istirahat 11:30 - 13:00 WIB)</li></ul>"
+    },
+    {
+      "id": "maklumat-pelayanan",
+      "slug": "/standar-pelayanan/maklumat-pelayanan",
+      "menuTitle": "Maklumat Pelayanan",
+      "heroTitle": "Maklumat Pelayanan",
+      "customText": "",
+      "customImage": "/uploads/1797220101197-maklumat.png"
+    },
+    {
+      "id": "home",
+      "slug": "/",
+      "menuTitle": "Beranda",
+      "heroTitle": "Selamat datang di E-PPID",
+      "heroSubtitle": "E-PPID merupakan media layanan informasi, sebagai bentuk keterbukaan informasi publik pada Pengadilan Negeri Sragen dan amanat Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik serta SK KMA Nomor 2-144/KMA/SK/VIII/2022 tentang Standar Pelayanan Informasi Publik di Pengadilan.",
+      "heroImage": "/uploads/1796973183759-WhatsApp-Image-2026-11-25-at-15.02.42.jpeg"
+    },
+    {
+      "id": "profil",
+      "slug": "/profil",
+      "menuTitle": "Profil",
+      "heroTitle": "Profil PPID",
+      "heroSubtitle": "Sejarah dan struktur organisasi PPID Pengadilan Negeri Sragen.",
+      "heroImage": ""
+    }
+  ],
+  "navbar": [
+    {
+      "id": "beranda",
+      "label": "Beranda",
+      "href": "/"
+    },
+    {
+      "id": "profil",
+      "label": "Profile",
+      "href": "/",
+      "children": [
+        {
+          "id": "profil-singkat",
+          "label": "Profile Singkat",
+          "href": "/profil/profil-singkat"
+        },
+        {
+          "id": "struktur-ppid",
+          "label": "Struktur PPID",
+          "href": "/profil/struktur-ppid"
+        },
+        {
+          "id": "tugas-wewenang",
+          "label": "Tugas Fungsi & Wewenang PPID",
+          "href": "/profil/tugas-wewenang"
+        },
+        {
+          "id": "visi-misi",
+          "label": "Visi & Misi",
+          "href": "/profil/visi-misi"
+        }
+      ]
+    },
+    {
+      "id": "regulasi",
+      "label": "Regulasi",
+      "href": "/",
+      "children": [
+        {
+          "id": "penetapan-sk",
+          "label": "Penetapan SK DIP",
+          "href": "/regulasi/penetapan-sk"
+        },
+        {
+          "id": "daftar-rancangan",
+          "label": "Daftar Rancangan Peraturan, keputusan dan/atau kebijakan yang akan dikeluarkan/ditetapkan",
+          "href": "/regulasi/daftar-rancangan"
+        },
+        {
+          "id": "peraturan-kip",
+          "label": "Peraturan Mengenai Keterbukaan Informasi Publik",
+          "href": "https://jdih.mahkamahagung.go.id/legal-product/sk-kma-nomor-2-144kmaskviii2022/detail"
+        },
+        {
+          "id": "sk-ppid",
+          "label": "SK PPID",
+          "href": "https://jdih.mahkamahagung.go.id/legal-product/sk-kptun-semarang-nomor-1694kptunw3-tun2skhm12viii2026/detail"
+        },
+        {
+          "id": "regulasi-badan-publik",
+          "label": "Regulasi Badan Publik",
+          "href": "/regulasi/regulasi-badan-publik"
+        }
+      ]
+    },
+    {
+      "id": "informasi-publik",
+      "label": "Informasi Publik",
+      "href": "/",
+      "children": [
+        {
+          "id": "dip",
+          "label": "Daftar Informasi Publik",
+          "href": "/informasi-publik/daftar-informasi-publik"
+        },
+        {
+          "id": "berkala",
+          "label": "Informasi Berkala",
+          "href": "/informasi-publik/informasi-berkala"
+        },
+        {
+          "id": "serta-merta",
+          "label": "Informasi Serta Merta",
+          "href": "/informasi-publik/informasi-serta-merta"
+        },
+        {
+          "id": "tersedia",
+          "label": "Informasi Tersedia Setiap Saat",
+          "href": "/informasi-publik/informasi-tersedia"
+        },
+        {
+          "id": "dikecualikan",
+          "label": "Informasi yang Dikecualikan",
+          "href": "/informasi-publik/informasi-dikecualikan"
+        },
+        {
+          "id": "prosedur-permohonan",
+          "label": "Prosedur Permohonan Informasi",
+          "href": "/informasi-publik/prosedur-permohonan"
+        },
+        {
+          "id": "keberatan",
+          "label": "Prosedur Keberatan Informasi",
+          "href": "/informasi-publik/keberatan-informasi"
+        },
+        {
+          "id": "sengketa",
+          "label": "Prosedur Sengketa Informasi",
+          "href": "/informasi-publik/sengketa-informasi"
+        },
+        {
+          "id": "formulir-permohonan",
+          "label": "Formulir Permohonan Informasi",
+          "href": "/informasi-publik/formulir-permohonan"
+        },
+        {
+          "id": "formulir-keberatan",
+          "label": "Formulir Keberatan Informasi",
+          "href": "/informasi-publik/formulir-keberatan"
+        }
+      ]
+    },
+    {
+      "id": "laporan",
+      "label": "Laporan",
+      "href": "/",
+      "children": [
+        {
+          "id": "hasil",
+          "label": "Laporan Hasil Penanganan Pengaduan",
+          "href": "/laporan/laporan-hasil"
+        },
+        {
+          "id": "bulanan",
+          "label": "Laporan Bulanan",
+          "href": "/laporan/laporan-bulanan"
+        },
+        {
+          "id": "survei",
+          "label": "Survei IKM dan IPAK",
+          "href": "/laporan/survei-IKM-IPAK"
+        },
+        {
+          "id": "akses",
+          "label": "Informasi mengenai Laporan Akses Informasi Badan Publik",
+          "href": "/laporan/informasi-akses"
+        },
+        {
+          "id": "layanan",
+          "label": "Laporan Layanan Informasi dan Dokumentasi",
+          "href": "/laporan/laporan-layanan"
+        }
+      ]
+    },
+    {
+      "id": "standar-pelayanan",
+      "label": "Standar Pelayanan",
+      "href": "/",
+      "children": [
+        {
+          "id": "sop-dini",
+          "label": "SOP Peringatan Dini dan Evakuasi",
+          "href": "/standar-pelayanan/SOP-peringatan-dini"
+        },
+        {
+          "id": "sop-disabilitas",
+          "label": "SOP Pelayanan Informasi untuk Penyandang Disabilitas",
+          "href": "/standar-pelayanan/SOP-pelayanan-disabilitas"
+        },
+        {
+          "id": "sop-ppid",
+          "label": "SOP PPID",
+          "href": "/standar-pelayanan/SOP-PPID"
+        },
+        {
+          "id": "jam-kerja",
+          "label": "Jam Kerja dan Pelayanan",
+          "href": "/standar-pelayanan/jam-kerja-pelayanan"
+        },
+        {
+          "id": "maklumat",
+          "label": "Maklumat Pelayanan",
+          "href": "/standar-pelayanan/maklumat-pelayanan"
+        }
+      ]
+    }
+  ]
+}
