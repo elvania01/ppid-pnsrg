@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs/promises';
-import path from 'path';
 
-const FILE_PATH = path.join(process.cwd(), 'data', 'website.json');
+const SUPABASE_URL = process.env.SUPABASE_URL!;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+const supabaseHeaders = {
+  apikey: SUPABASE_SERVICE_ROLE_KEY,
+  'Content-Type': 'application/json',
+};
+
 const DEFAULT_NAVBAR = [
   { id: 'beranda', label: 'Beranda', href: '/' },
   {
@@ -13,7 +17,6 @@ const DEFAULT_NAVBAR = [
       { id: 'profil-singkat', label: 'Profile Singkat', href: '/profil/profil-singkat' },
       { id: 'struktur-ppid', label: 'Struktur PPID', href: '/profil/struktur-ppid' },
       { id: 'tugas-wewenang', label: 'Tugas Fungsi & Wewenang PPID', href: '/profil/tugas-wewenang' },
-      { id: 'visi-misi', label: 'Visi & Misi', href: '/profil/visi-misi' },
     ],
   },
   {
@@ -78,61 +81,106 @@ const DEFAULT_DATA = {
     logoUrl: '/logo-pn.png',
     primaryColor: '#2563eb',
   },
-  pages: [
-    {
-      id: 'home',
-      slug: '/',
-      menuTitle: 'Beranda',
-      heroTitle: 'Selamat datang di E-PPID',
-      heroSubtitle:
-        'E-PPID merupakan media layanan informasi, sebagai bentuk keterbukaan informasi publik pada Pengadilan Negeri Sragen dan amanat Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik serta SK KMA Nomor 2-144/KMA/SK/VIII/2022 tentang Standar Pelayanan Informasi Publik di Pengadilan.',
-      heroImage: '/images/hero-default.jpg',
-      links: [], 
-    },
-    {
-      id: 'profil',
-      slug: '/profil',
-      menuTitle: 'Profil',
-      heroTitle: 'Profil PPID',
-      heroSubtitle: 'Sejarah dan struktur organisasi PPID Pengadilan Negeri Sragen.',
-      heroImage: '',
-      links: [], 
-    },
-  ],
-  navbar: DEFAULT_NAVBAR, 
+  pages: [],
+  navbar: DEFAULT_NAVBAR,
 };
+
+function normalizePages(pages: any[]) {
+  if (!Array.isArray(pages)) return [];
+  return pages.map((p) => {
+    let cd = p.customData;
+    if (typeof cd === 'string') {
+      try { cd = JSON.parse(cd); } catch { cd = []; }
+    }
+    return { ...p, customData: cd };
+  });
+}
 
 export async function GET() {
   try {
-    const raw = await fs.readFile(FILE_PATH, 'utf-8');
-    const data = JSON.parse(raw);
+    if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+      throw new Error('Konfigurasi Supabase belum tersedia');
+    }
 
-    return NextResponse.json({
-      global: { ...DEFAULT_DATA.global, ...(data.global || {}) },
-      pages: Array.isArray(data.pages) ? data.pages : DEFAULT_DATA.pages,
-      navbar: Array.isArray(data.navbar) && data.navbar.length > 0
-        ? data.navbar
-        : DEFAULT_NAVBAR,
-    });
-  } catch {
-    await fs.mkdir(path.dirname(FILE_PATH), { recursive: true });
-    await fs.writeFile(FILE_PATH, JSON.stringify(DEFAULT_DATA, null, 2));
-    return NextResponse.json(DEFAULT_DATA);
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/website_config?id=eq.main&select=data`,
+      { method: 'GET', headers: supabaseHeaders, cache: 'no-store' }
+    );
+
+    if (!res.ok) {
+      const error = await res.text();
+      throw new Error(`Supabase GET error: ${error}`);
+    }
+
+    const result = await res.json();
+
+    if (!result || result.length === 0) {
+      return NextResponse.json(DEFAULT_DATA, {
+        headers: { 'Cache-Control': 'no-store, max-age=0' },
+      });
+    }
+
+    const data = result[0].data || {};
+
+    return NextResponse.json(
+      {
+        global: { ...DEFAULT_DATA.global, ...(data.global || {}) },
+        pages: normalizePages(data.pages || []),
+        navbar: Array.isArray(data.navbar) ? data.navbar : DEFAULT_NAVBAR,
+      },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    );
+  } catch (error) {
+    console.error('GET website error:', error);
+    return NextResponse.json({ error: 'Gagal mengambil data website' }, { status: 500 });
   }
 }
 
 export async function POST(req: Request) {
   try {
+    if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+      throw new Error('Konfigurasi Supabase belum tersedia');
+    }
+
     const body = await req.json();
+
     const merged = {
       global: { ...DEFAULT_DATA.global, ...(body.global || {}) },
       pages: Array.isArray(body.pages) ? body.pages : [],
       navbar: Array.isArray(body.navbar) ? body.navbar : DEFAULT_NAVBAR,
     };
 
-    await fs.writeFile(FILE_PATH, JSON.stringify(merged, null, 2));
-    return NextResponse.json({ success: true });
-  } catch {
-    return NextResponse.json({ error: 'Gagal menyimpan data' }, { status: 500 });
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/website_config?on_conflict=id`,
+      {
+        method: 'POST',
+        headers: {
+          ...supabaseHeaders,
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify({
+          id: 'main',
+          data: merged,
+          updated_at: new Date().toISOString(),
+        }),
+        cache: 'no-store',
+      }
+    );
+
+    if (!res.ok) {
+      const error = await res.text();
+      throw new Error(`Supabase POST error: ${error}`);
+    }
+
+    return NextResponse.json({ success: true, message: 'Data website berhasil disimpan' });
+  } catch (error) {
+    console.error('POST website error:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : 'Gagal menyimpan data website',
+      },
+      { status: 500 }
+    );
   }
 }
