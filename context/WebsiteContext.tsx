@@ -7,7 +7,7 @@ export interface NavbarItem { id: string; label: string; href: string; children?
 export interface PageItem { id: string; slug: string; menuTitle: string; heroTitle?: string; heroSubtitle?: string; heroImage?: string; links?: PageLinkItem[]; customData?: any;  customImage?: string; customImage2?: string; customText?: string;}
 export interface WebsiteData { global: { siteName: string; siteSubName: string; logoUrl: string; primaryColor: string }; pages: PageItem[]; navbar: NavbarItem[]; }
 
-interface Ctx { data: WebsiteData; setData: (data: WebsiteData) => void; saveToServer: () => Promise<void>; isSaving: boolean;}
+interface Ctx { data: WebsiteData; setData: (data: WebsiteData) => void; saveToServer: (newData?: WebsiteData) => Promise<void>; isSaving: boolean;}
 
 const DEFAULT_NAVBAR: NavbarItem[] = [
   { id: 'beranda', label: 'Beranda', href: '/' },
@@ -78,7 +78,6 @@ const DEFAULT_NAVBAR: NavbarItem[] = [
 ];
 
 const DEFAULT_PAGES: PageItem[] = [
-  // --- PROFIL ---
   {
     id: 'profil-singkat',
     slug: '/profil/profil-singkat',
@@ -112,8 +111,6 @@ const DEFAULT_PAGES: PageItem[] = [
     heroSubtitle: 'Visi dan Misi Pengadilan Negeri Sragen.',
     customText: '<div><h2 class="text-lg font-bold mb-3">Visi:</h2><ol class="list-decimal pl-6 space-y-2"><li>Terwujudnya keterbukaan informasi publik secara modern menuju Pengadilan Negeri Sragen</li></ol></div><div><h2 class="text-lg font-bold mb-3 mt-6">Misi:</h2><ol class="list-decimal pl-6 space-y-2"><li>Menyediakan informasi publik yang akurat dan dapat dipertanggungjawabkan</li><li>Memberikan layanan informasi publik yang cepat, tepat, dan sederhana</li><li>Memastikan pengelolaan layanan informasi publik didukung oleh sumber daya manusia yang profesional dan berintegritas</li><li>Memanfaatkan teknologi informasi dan komunikasi yang mutakhir untuk mendukung pengelolaan keterbukaan informasi publik</li></ol></div>',
   },
-
-  // --- REGULASI ---
   {
     id: 'penetapan-sk',
     slug: '/regulasi/penetapan-sk',
@@ -140,8 +137,6 @@ const DEFAULT_PAGES: PageItem[] = [
     heroTitle: 'Regulasi Badan Publik',
     heroSubtitle: 'Kumpulan regulasi badan publik.',
   },
-
-  // --- INFORMASI PUBLIK ---
   {
     id: 'dip',
     slug: '/informasi-publik/daftar-informasi-publik',
@@ -235,8 +230,6 @@ const DEFAULT_PAGES: PageItem[] = [
     heroTitle: 'Formulir Keberatan Informasi',
     customData: [], 
   },
-
-  // --- LAPORAN ---
   {
     id: 'laporan-hasil',
     slug: '/laporan/laporan-hasil',
@@ -352,8 +345,6 @@ const DEFAULT_PAGES: PageItem[] = [
       { tahun: "- 2026", link: "https://drive.google.com/drive/folders/1yRBYW4k14LAd5DqISDBCvXEF94c7FaKj" },
     ],
   },
-
-  // --- STANDAR PELAYANAN ---
   {
     id: 'sop-peringatan-dini',
     slug: '/standar-pelayanan/SOP-peringatan-dini',
@@ -416,8 +407,11 @@ export function WebsiteProvider({ children }: { children: ReactNode }) {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    fetch('/api/website')
-      .then(res => res.json())
+    fetch('/api/website', { cache: 'no-store' })
+      .then(res => {
+        if (!res.ok) throw new Error('Gagal mengambil data website');
+        return res.json();
+      })
       .then((d: Partial<WebsiteData>) => {
         const serverPages = d.pages ?? [];
         const mergedPages = [...DEFAULT_PAGES];
@@ -442,15 +436,29 @@ export function WebsiteProvider({ children }: { children: ReactNode }) {
       .catch(err => console.error(err));
   }, []);
 
-  const saveToServer = async () => {
+  const saveToServer = async (newData?: WebsiteData) => {
     setIsSaving(true);
-    await fetch('/api/website', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    setIsSaving(false);
-    alert('Perubahan berhasil disimpan!');
+
+    try {
+      const dataToSave = newData ?? data;
+
+      const res = await fetch('/api/website', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dataToSave),
+      });
+
+      if (!res.ok) {
+        throw new Error('Gagal menyimpan data website');
+      }
+
+      alert('Perubahan berhasil disimpan!');
+    } catch (err) {
+      console.error('Error menyimpan data website:', err);
+      alert('Gagal menyimpan perubahan!');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
