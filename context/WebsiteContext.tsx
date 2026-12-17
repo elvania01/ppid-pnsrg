@@ -366,16 +366,39 @@ export function WebsiteProvider({ children }: { children: ReactNode }) {
       .catch((err) => console.error(err));
   }, []);
 
-  const saveToServer = async (override?: WebsiteData) => {
+  
+const saveToServer = async (override?: WebsiteData) => {
+  setIsSaving(true);
+
+  try {
     const payload = override ?? data;
-    setIsSaving(true);
-    await fetch('/api/website', {
+
+    const res = await fetch('/api/website', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(payload),
+      cache: 'no-store',
     });
+
+    const result = await res.json();
+
+    if (!res.ok || result.success !== true) {
+      throw new Error(
+        result.error || 'Gagal menyimpan data ke database'
+      );
+    }
+
+    console.log('Data berhasil disimpan:', result);
+  } catch (error) {
+    console.error('Gagal menyimpan website:', error);
+    throw error;
+  } finally {
     setIsSaving(false);
-  };
+  }
+};
+
 
   return (
     <WebsiteContext.Provider value={{ data, setData, saveToServer, isSaving }}>

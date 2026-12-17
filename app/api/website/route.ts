@@ -5,13 +5,16 @@ import { neon } from '@neondatabase/serverless';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const DATABASE_URL = process.env.DATABASE_URL;
+function getSql() {
+  const databaseUrl = process.env.DATABASE_URL;
 
-if (!DATABASE_URL) {
-  throw new Error('DATABASE_URL belum dikonfigurasi');
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL belum dikonfigurasi');
+  }
+
+  return neon(databaseUrl);
 }
 
-const sql = neon(DATABASE_URL);
 const DEFAULT_NAVBAR = [
   { id: 'beranda', label: 'Beranda', href: '/' },
   {
@@ -48,7 +51,8 @@ const DEFAULT_NAVBAR = [
       },
       {
         id: 'daftar-rancangan',
-        label: 'Daftar Rancangan Peraturan, keputusan dan/atau kebijakan yang akan dikeluarkan/ditetapkan',
+        label:
+          'Daftar Rancangan Peraturan, keputusan dan/atau kebijakan yang akan dikeluarkan/ditetapkan',
         href: '/regulasi/daftar-rancangan',
       },
       {
@@ -147,7 +151,8 @@ const DEFAULT_NAVBAR = [
       },
       {
         id: 'akses',
-        label: 'Informasi mengenai Laporan Akses Informasi Badan Publik',
+        label:
+          'Informasi mengenai Laporan Akses Informasi Badan Publik',
         href: '/laporan/informasi-akses',
       },
       {
@@ -169,7 +174,8 @@ const DEFAULT_NAVBAR = [
       },
       {
         id: 'sop-disabilitas',
-        label: 'SOP Pelayanan Informasi untuk Penyandang Disabilitas',
+        label:
+          'SOP Pelayanan Informasi untuk Penyandang Disabilitas',
         href: '/standar-pelayanan/SOP-pelayanan-disabilitas',
       },
       {
@@ -202,6 +208,7 @@ const DEFAULT_DATA = {
   navbar: DEFAULT_NAVBAR,
 };
 
+// Normalisasi halaman
 function normalizePages(pages: any[]) {
   if (!Array.isArray(pages)) return [];
 
@@ -225,6 +232,8 @@ function normalizePages(pages: any[]) {
 
 export async function GET() {
   try {
+    const sql = getSql();
+
     const result = await sql`
       SELECT data
       FROM website_config
@@ -283,9 +292,9 @@ export async function GET() {
   }
 }
 
-
 export async function POST(req: Request) {
   try {
+    const sql = getSql();
     const body = await req.json();
 
     if (
