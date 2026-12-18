@@ -74,7 +74,6 @@ export default function AdminNavbarPage() {
       setData(newData);
 
       await saveToServer(newData);
-
       alert('Perubahan berhasil disimpan!');
     } catch (error) {
       console.error('Gagal menyimpan navbar:', error);

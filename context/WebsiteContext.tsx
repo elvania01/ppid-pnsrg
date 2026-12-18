@@ -375,9 +375,7 @@ const saveToServer = async (override?: WebsiteData) => {
 
     const res = await fetch('/api/website', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
       cache: 'no-store',
     });
@@ -385,12 +383,10 @@ const saveToServer = async (override?: WebsiteData) => {
     const result = await res.json();
 
     if (!res.ok || result.success !== true) {
-      throw new Error(
-        result.error || 'Gagal menyimpan data ke database'
-      );
+      throw new Error(result.error || 'Gagal menyimpan data ke database');
     }
 
-    console.log('Data berhasil disimpan:', result);
+    setData(payload);
   } catch (error) {
     console.error('Gagal menyimpan website:', error);
     throw error;

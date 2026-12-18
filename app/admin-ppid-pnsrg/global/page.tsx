@@ -1,43 +1,89 @@
 'use client';
-import { useState, useEffect } from 'react';
+
+import { useEffect, useState } from 'react';
 import { useWebsite } from '@/context/WebsiteContext';
 import { FiSave, FiUploadCloud } from 'react-icons/fi';
 
+type GlobalForm = {
+  siteName: string;
+  siteSubName: string;
+  logoUrl: string;
+  primaryColor: string;
+};
+
 export default function AdminGlobalPage() {
-  const { data, setData, saveToServer, isSaving } = useWebsite();
-  const [form, setForm] = useState<any>(null);
+  const { data, saveToServer, isSaving } = useWebsite();
+  const [form, setForm] = useState<GlobalForm | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (data?.global) setForm({ ...data.global });
-  }, [data]);
+    if (data?.global) {
+      setForm({
+        siteName: data.global.siteName ?? '',
+        siteSubName: data.global.siteSubName ?? '',
+        logoUrl: data.global.logoUrl ?? '',
+        primaryColor: data.global.primaryColor ?? '#2563eb',
+      });
+    }
+  }, [data?.global]);
 
   if (!form) return <p className="p-10">Memuat...</p>;
 
-  const set = (key: string, val: any) =>
-    setForm((prev: any) => ({ ...prev, [key]: val }));
+  const setField = (key: keyof GlobalForm, value: string) => {
+    setForm((prev) => prev ? { ...prev, [key]: value } : prev);
+    setSaved(false);
+    setError('');
+  };
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     if (!file) return;
+
     setUploading(true);
-    const fd = new FormData();
-    fd.append('file', file);
+    setError('');
     try {
-      const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const resData = await res.json();
-      if (resData.url) set('logoUrl', resData.url);
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.url) {
+        throw new Error(result.error || 'Upload logo gagal');
+      }
+
+      setField('logoUrl', result.url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload logo gagal');
     } finally {
       setUploading(false);
+      event.target.value = '';
     }
   };
 
   const handleSave = async () => {
-    setData({ ...data, global: { ...data.global, ...form } });
-    await saveToServer();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setError('');
+    setSaved(false);
+
+    const updated = {
+      ...data,
+      global: {
+        ...data.global,
+        ...form,
+      },
+    };
+
+    try {
+      await saveToServer(updated);
+      setSaved(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menyimpan perubahan');
+    }
   };
 
   return (
@@ -49,55 +95,75 @@ export default function AdminGlobalPage() {
         </p>
       </header>
 
-      <div className="bg-white rounded-xl shadow border p-6 space-y-5">
+      <div className="space-y-5 rounded-xl border bg-white p-6 shadow">
         <Field label="Nama Website">
           <input
-            value={form.siteName || ''}
-            onChange={(e) => set('siteName', e.target.value)}
+            value={form.siteName}
+            onChange={(e) => setField('siteName', e.target.value)}
             className="input"
           />
         </Field>
 
         <Field label="Sub Nama">
           <input
-            value={form.siteSubName || ''}
-            onChange={(e) => set('siteSubName', e.target.value)}
+            value={form.siteSubName}
+            onChange={(e) => setField('siteSubName', e.target.value)}
             className="input"
           />
+        </Field>
+
+        <Field label="Warna Utama">
+          <div className="flex items-center gap-3">
+            <input
+              type="color"
+              value={form.primaryColor || '#2563eb'}
+              onChange={(e) => setField('primaryColor', e.target.value)}
+              className="h-10 w-14 cursor-pointer"
+            />
+            <input
+              value={form.primaryColor}
+              onChange={(e) => setField('primaryColor', e.target.value)}
+              className="input flex-1"
+            />
+          </div>
         </Field>
 
         <Field label="Logo Website">
           {form.logoUrl && (
             <img
               src={form.logoUrl}
-              alt="Logo"
-              className="h-24 object-contain border rounded p-2 mb-3 bg-slate-50"
+              alt="Logo website"
+              className="mb-3 h-24 rounded border bg-slate-50 p-2 object-contain"
             />
           )}
           <div className="flex gap-2">
             <input
-              value={form.logoUrl || ''}
+              value={form.logoUrl}
               readOnly
               className="input flex-1 text-slate-500"
             />
-            <label className="bg-blue-600 text-white px-4 py-2 rounded cursor-pointer flex items-center gap-2 text-sm">
+            <label className="flex cursor-pointer items-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm text-white">
               {uploading ? 'Upload...' : <><FiUploadCloud /> Upload</>}
               <input
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
                 onChange={handleUpload}
+                disabled={uploading}
                 className="hidden"
               />
             </label>
           </div>
         </Field>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t">
-          {saved && <span className="text-green-600 text-sm">✓ Tersimpan</span>}
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+
+        <div className="flex items-center justify-end gap-3 border-t pt-4">
+          {saved && <span className="text-sm text-green-600">✓ Tersimpan</span>}
           <button
+            type="button"
             onClick={handleSave}
-            disabled={isSaving}
-            className="bg-green-600 text-white px-6 py-2.5 rounded-lg font-semibold flex items-center gap-2 hover:bg-green-700"
+            disabled={isSaving || uploading}
+            className="flex items-center gap-2 rounded-lg bg-green-600 px-6 py-2.5 font-semibold text-white hover:bg-green-700 disabled:opacity-50"
           >
             <FiSave /> {isSaving ? 'Menyimpan...' : 'Simpan'}
           </button>
@@ -110,7 +176,7 @@ export default function AdminGlobalPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm font-medium mb-1 text-slate-700">{label}</label>
+      <label className="mb-1 block text-sm font-medium text-slate-700">{label}</label>
       {children}
     </div>
   );

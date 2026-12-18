@@ -1,94 +1,187 @@
 'use client';
+
 import { useState, useEffect } from 'react';
 import { useWebsite } from '@/context/WebsiteContext';
 import { useRouter, useParams } from 'next/navigation';
+
 import {
-  FiArrowLeft, FiSave, FiPlus, FiTrash2, FiUploadCloud
+  FiArrowLeft,
+  FiSave,
+  FiPlus,
+  FiTrash2,
+  FiUploadCloud,
 } from 'react-icons/fi';
 
 export default function EditPage() {
-  const { data, setData } = useWebsite();
+  const {
+    data,
+    setData,
+    saveToServer,
+    isSaving,
+  } = useWebsite();
+
   const router = useRouter();
-  const { id } = useParams();
+  const params = useParams();
+
+  const id = params.id as string;
+
   const [form, setForm] = useState<any>(null);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (data?.pages) {
-      const page = data.pages.find((p: any) => p.id === id);
-      if (page) setForm({ ...page, links: page.links || [] });
+      const page = data.pages.find(
+        (item: any) => item.id === id
+      );
+
+      if (page) {
+        setForm({
+          ...page,
+          links: page.links || [],
+        });
+      }
     }
   }, [data, id]);
 
-  if (!form) return <p className="p-10">Memuat...</p>;
+  if (!form) {
+    return <p className="p-10">Memuat...</p>;
+  }
 
-  const set = (key: string, val: any) =>
-    setForm((prev: any) => ({ ...prev, [key]: val }));
+  const set = (key: string, value: any) => {
+    setForm((previous: any) => ({
+      ...previous,
+      [key]: value,
+    }));
+  };
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+
     if (!file) return;
+
     setUploading(true);
-    const fd = new FormData();
-    fd.append('file', file);
+
     try {
-      const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const r = await res.json();
-      if (r.url) set('heroImage', r.url);
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.url) {
+        throw new Error(
+          result.error || 'Upload gambar gagal'
+        );
+      }
+
+      set('heroImage', result.url);
+    } catch (error) {
+      console.error('Upload error:', error);
+      alert('Gagal mengunggah gambar.');
     } finally {
       setUploading(false);
+      event.target.value = '';
     }
   };
 
-  const addLink = () =>
-    set('links', [...form.links, { id: Date.now().toString(), label: '', url: '' }]);
-
-  const updateLink = (i: number, k: string, v: string) => {
-    const arr = [...form.links];
-    arr[i][k] = v;
-    set('links', arr);
+  const addLink = () => {
+    set('links', [
+      ...(form.links || []),
+      {
+        id: Date.now().toString(),
+        label: '',
+        url: '',
+      },
+    ]);
   };
 
-  const removeLink = (i: number) =>
-    set('links', form.links.filter((_: any, idx: number) => idx !== i));
+  const updateLink = (
+    index: number,
+    key: string,
+    value: string
+  ) => {
+    const updatedLinks = [...(form.links || [])];
+
+    updatedLinks[index] = {
+      ...updatedLinks[index],
+      [key]: value,
+    };
+
+    set('links', updatedLinks);
+  };
+
+  const removeLink = (index: number) => {
+    const updatedLinks = (form.links || []).filter(
+      (_: any, currentIndex: number) =>
+        currentIndex !== index
+    );
+
+    set('links', updatedLinks);
+  };
 
   const handleSave = async () => {
+    if (isSaving) return;
+
     const updated = {
       ...data,
-      pages: data.pages.map((p: any) => (p.id === id ? form : p)),
+      pages: data.pages.map((page: any) =>
+        page.id === id ? form : page
+      ),
     };
-    setData(updated);
-    await fetch('/api/website', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updated),
-    });
-    router.push('/admin-ppid-pnsrg/pages');
+
+    try {
+      await saveToServer(updated);
+
+      setData(updated);
+
+      alert('Halaman berhasil disimpan.');
+
+      router.push('/admin-ppid-pnsrg/pages');
+    } catch (error) {
+      console.error('Gagal menyimpan halaman:', error);
+
+      alert(
+        'Gagal menyimpan perubahan. Silakan coba lagi.'
+      );
+    }
   };
 
   return (
     <div className="max-w-4xl">
       <button
-        onClick={() => router.push('/admin-ppid-pnsrg/pages')}
-        className="flex items-center gap-2 text-slate-500 mb-4 hover:text-blue-600"
+        type="button"
+        onClick={() =>
+          router.push('/admin-ppid-pnsrg/pages')
+        }
+        className="mb-4 flex items-center gap-2 text-slate-500 hover:text-blue-600"
       >
-        <FiArrowLeft /> Kembali
+        <FiArrowLeft />
+        Kembali
       </button>
 
       <header className="mb-6">
         <h2 className="text-2xl font-bold text-slate-800">
           Edit: {form.menuTitle}
         </h2>
+
         <p className="text-sm text-slate-500">
           Mengubah konten halaman “{form.slug}”.
         </p>
       </header>
 
-      <div className="bg-white rounded-xl shadow border p-6 space-y-5">
+      <div className="space-y-5 rounded-xl border bg-white p-6 shadow">
         <Field label="Judul Hero">
           <input
             value={form.heroTitle || ''}
-            onChange={(e) => set('heroTitle', e.target.value)}
+            onChange={(event) =>
+              set('heroTitle', event.target.value)
+            }
             className="input"
           />
         </Field>
@@ -97,7 +190,9 @@ export default function EditPage() {
           <textarea
             rows={4}
             value={form.heroSubtitle || ''}
-            onChange={(e) => set('heroSubtitle', e.target.value)}
+            onChange={(event) =>
+              set('heroSubtitle', event.target.value)
+            }
             className="input"
           />
         </Field>
@@ -106,78 +201,119 @@ export default function EditPage() {
           {form.heroImage && (
             <img
               src={form.heroImage}
-              alt="preview"
-              className="h-40 rounded border object-cover mb-3"
+              alt="Preview gambar hero"
+              className="mb-3 h-40 rounded border object-cover"
             />
           )}
+
           <div className="flex gap-2">
             <input
               value={form.heroImage || ''}
               readOnly
               className="input flex-1 text-slate-500"
             />
-            <label className="bg-blue-600 text-white px-4 py-2 rounded cursor-pointer flex items-center gap-2 text-sm">
-              {uploading ? 'Upload...' : <><FiUploadCloud /> Upload</>}
+
+            <label className="flex cursor-pointer items-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm text-white">
+              {uploading ? (
+                'Upload...'
+              ) : (
+                <>
+                  <FiUploadCloud />
+                  Upload
+                </>
+              )}
+
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleUpload}
                 className="hidden"
+                disabled={uploading}
               />
             </label>
           </div>
         </Field>
 
         <div className="border-t pt-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold text-slate-800">Daftar Link</h3>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="font-bold text-slate-800">
+              Daftar Link
+            </h3>
+
             <button
+              type="button"
               onClick={addLink}
-              className="bg-blue-600 text-white text-sm px-3 py-1.5 rounded flex items-center gap-1"
+              className="flex items-center gap-1 rounded bg-blue-600 px-3 py-1.5 text-sm text-white"
             >
-              <FiPlus /> Tambah
+              <FiPlus />
+              Tambah
             </button>
           </div>
 
-          {form.links.length === 0 ? (
-            <p className="text-sm text-slate-400 italic">Belum ada link.</p>
+          {!form.links?.length ? (
+            <p className="text-sm italic text-slate-400">
+              Belum ada link.
+            </p>
           ) : (
             <div className="space-y-2">
-              {form.links.map((l: any, i: number) => (
-                <div
-                  key={l.id}
-                  className="flex flex-col md:flex-row gap-2 items-start md:items-center bg-slate-50 border rounded p-2"
-                >
-                  <input
-                    placeholder="Label"
-                    value={l.label}
-                    onChange={(e) => updateLink(i, 'label', e.target.value)}
-                    className="input flex-1"
-                  />
-                  <input
-                    placeholder="URL"
-                    value={l.url}
-                    onChange={(e) => updateLink(i, 'url', e.target.value)}
-                    className="input flex-[2] font-mono text-blue-700"
-                  />
-                  <button
-                    onClick={() => removeLink(i)}
-                    className="text-red-500 hover:text-red-700 p-2"
+              {form.links.map(
+                (link: any, index: number) => (
+                  <div
+                    key={link.id || index}
+                    className="flex flex-col items-start gap-2 rounded border bg-slate-50 p-2 md:flex-row md:items-center"
                   >
-                    <FiTrash2 />
-                  </button>
-                </div>
-              ))}
+                    <input
+                      placeholder="Label"
+                      value={link.label || ''}
+                      onChange={(event) =>
+                        updateLink(
+                          index,
+                          'label',
+                          event.target.value
+                        )
+                      }
+                      className="input flex-1"
+                    />
+
+                    <input
+                      placeholder="URL"
+                      value={link.url || ''}
+                      onChange={(event) =>
+                        updateLink(
+                          index,
+                          'url',
+                          event.target.value
+                        )
+                      }
+                      className="input flex-[2] font-mono text-blue-700"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => removeLink(index)}
+                      className="p-2 text-red-500 hover:text-red-700"
+                    >
+                      <FiTrash2 />
+                    </button>
+                  </div>
+                )
+              )}
             </div>
           )}
         </div>
 
-        <div className="flex justify-end pt-4 border-t">
+        <div className="flex justify-end border-t pt-4">
           <button
+            type="button"
             onClick={handleSave}
-            className="bg-green-600 text-white px-6 py-2.5 rounded-lg font-semibold flex items-center gap-2 hover:bg-green-700"
+            disabled={isSaving || uploading}
+            className="flex items-center gap-2 rounded-lg bg-green-600 px-6 py-2.5 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <FiSave /> Simpan Halaman
+            <FiSave />
+
+            {isSaving
+              ? 'Menyimpan...'
+              : 'Simpan Halaman'}
           </button>
         </div>
       </div>
@@ -185,12 +321,19 @@ export default function EditPage() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
-      <label className="block text-sm font-medium mb-1 text-slate-700">
+      <label className="mb-1 block text-sm font-medium text-slate-700">
         {label}
       </label>
+
       {children}
     </div>
   );
